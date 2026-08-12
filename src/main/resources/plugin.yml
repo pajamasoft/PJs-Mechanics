@@ -1,0 +1,11 @@
+name: PJMechanics
+version: '${project.version}'
+main: net.pajamasoft.pjmechanics.PJMechanics
+api-version: 26.1
+authors: [ pajamasoft ]
+description: PJ's Custom Mechanics
+commands:
+  mech:
+    description: Main command for PJ Mechanics
+    usage: /mech
+    aliases: /pjmech
