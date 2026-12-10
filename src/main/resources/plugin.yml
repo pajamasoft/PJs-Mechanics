@@ -1,7 +1,7 @@
 name: PJMechanics
 version: '${project.version}'
 main: net.pajamasoft.pjmechanics.PJMechanics
-api-version: 26.1
+api-version: 26.4
 authors: [ pajamasoft ]
 description: PJ's Custom Mechanics
 commands:
