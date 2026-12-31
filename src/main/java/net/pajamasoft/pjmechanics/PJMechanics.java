@@ -1,5 +1,6 @@
 package net.pajamasoft.pjmechanics;
 
+import net.pajamasoft.pJsTeams.PJsTeams;
 import net.pajamasoft.pjcomputers.Computer;
 import net.pajamasoft.pjcomputers.PJComputers;
 import net.pajamasoft.pjcomputers.PJPlayer;
@@ -23,8 +24,9 @@ import static net.pajamasoft.pjLib.PJLib.newItem;
 public final class PJMechanics extends JavaPlugin {
 
     HashMap<UUID, Player> playermap = new HashMap<>();
-    PJComputers computer;
-    PJEnchants pje;
+    public static PJComputers computer;
+    public static PJEnchants pje;
+    public static PJsTeams teams;
 
     FileConfiguration config;
     File file;
@@ -47,6 +49,11 @@ public final class PJMechanics extends JavaPlugin {
         }
         try {
             pje = (PJEnchants) Bukkit.getPluginManager().getPlugin("PJEnchants");
+        } catch (Exception ex) {
+            //
+        }
+        try {
+            teams = (PJsTeams) Bukkit.getPluginManager().getPlugin("PJsTeams");
         } catch (Exception ex) {
             //
         }

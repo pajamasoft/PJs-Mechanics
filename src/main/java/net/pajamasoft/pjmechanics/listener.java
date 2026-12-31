@@ -45,14 +45,10 @@ import static net.pajamasoft.pjmechanics.PJMechanics.*;
 public class listener implements Listener{
 
     PJMechanics mech;
-    PJComputers pjc;
-    PJEnchants pje;
     HashMap<UUID,Long> cooldown = new HashMap<>();
 
     listener(PJMechanics mech, PJComputers pjc, PJEnchants pje) {
         this.mech = mech;
-        this.pjc = pjc;
-        this.pje = pje;
     }
 
     @EventHandler
@@ -92,7 +88,7 @@ public class listener implements Listener{
 
                 ItemStack item = e.getCursor();
                 int salvaged_amt = 0;
-                if(item!=null){
+                if(!item.isEmpty()){
                     Material mat = item.getType();
                     try{
                         if(mech.getSalvage(mat)!=null){
@@ -145,8 +141,8 @@ public class listener implements Listener{
         if(slot < 54)
             e.setCancelled(true);
 
-        if(slot == 8 && mech.computer != null){
-            mech.computer.openMenu(p, MenuType.ADMIN);
+        if(slot == 8 && computer != null){
+            computer.openMenu(p, MenuType.ADMIN);
         }
 
         if(slot > 8 && slot < 9 + MechanicType.values().length){
@@ -373,12 +369,12 @@ public class listener implements Listener{
         if(b == null)
             return;
 
-        if(pjc != null)
-            if(!pjc.canModifyChunk(p,b.getChunk()))
+        if(computer != null)
+            if(!computer.canModifyChunk(p,b.getChunk()))
                 return;
-        if(!(b.getBlockData() instanceof org.bukkit.block.data.Ageable))
+        if(!(b.getBlockData() instanceof Ageable))
             return;
-        org.bukkit.block.data.Ageable crop = (Ageable)b.getBlockData();
+        Ageable crop = (Ageable)b.getBlockData();
         List<ItemStack> drops = b.getDrops(hoe).stream().toList();
         if(crop.getAge() == crop.getMaximumAge()) {
             for (ItemStack item : drops) {
@@ -402,8 +398,8 @@ public class listener implements Listener{
                     }
                 }
                 b.getWorld().dropItemNaturally(b.getLocation().add(0.5,0,0.5),item);
-                if(pjc != null){
-                    PJPlayer pjp = pjc.findPlayer(p.getUniqueId());
+                if(computer != null){
+                    PJPlayer pjp = computer.findPlayer(p.getUniqueId());
                     if(pjp != null)
                         pjp.addCropsHarvested(item.getAmount());
                 }
@@ -434,7 +430,17 @@ public class listener implements Listener{
 
     @EventHandler
     public void onProjectileHit(ProjectileHitEvent e){
-        Entity proj = e.getEntity();
+        Projectile proj = e.getEntity();
+
+        if(teams != null){
+            if(e.getEntity().getShooter() instanceof Player p){
+                if(!teams.canModifyChunk(p,proj.getChunk()))
+                    return;
+            }
+            else if(teams.canModifyChunk(proj.getChunk())){
+                return;
+            }
+        }
 
         if(proj instanceof Snowball){
             Snowball snowball = (Snowball)proj;
@@ -442,14 +448,15 @@ public class listener implements Listener{
             if(e.getHitBlock() != null) {
                 BlockFace bf = e.getHitBlockFace();
                 Block b = e.getHitBlock().getRelative(bf);
-                if(pjc != null) {
+                if(computer != null) {
+                    
                     if(snowball.getShooter() instanceof Player p){
-                        if(!pjc.canModifyChunk(p,b.getChunk())){
+                        if(!computer.canModifyChunk(p,b.getChunk())){
                             e.setCancelled(true);
                             return;
                         }
                     }
-                    else if (!pjc.canModifyChunk(b.getChunk())){
+                    else if (!computer.canModifyChunk(b.getChunk())){
                         e.setCancelled(true);
                         return;
                     }
@@ -509,7 +516,7 @@ public class listener implements Listener{
                         if(b.getType().equals(Material.AIR))
                             b.setType(Material.COBWEB);
                     }
-                    if(isEnabled(MechanicType.SNOWBALL_FREEZE) && mat == Material.SNOWBALL)
+                    if(isEnabled(MechanicType.SNOWBALL_FREEZE) && (mat == Material.SNOWBALL || proj instanceof IceBall))
                         ent.setFreezeTicks(440);
                     if(mat == Material.GLOW_INK_SAC || mat == Material.END_ROD)
                         ent.addPotionEffect(new PotionEffect(PotionEffectType.GLOWING,300,0));
